@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine's Gift</title>
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Full-screen background video */
+#bgVideo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    filter: brightness(0.8);
+}
+
+/* Hearts and petals container */
+#heartsContainer {
+    position: absolute;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    z-index:1;
+}
+
+/* Modern heart style */
+.heart {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(45deg, #ff6b81, #ff99c8);
+    clip-path: polygon(
+        50% 0%, 61% 12%, 75% 12%, 88% 25%, 88% 40%, 75% 60%, 
+        50% 80%, 25% 60%, 12% 40%, 12% 25%, 25% 12%, 39% 12%
+    );
+    opacity: 0.9;
+    filter: drop-shadow(0 0 10px rgba(255, 105, 129, 0.6));
+}
+
+/* Flower petals */
+.petal {
+    position: absolute;
+    width: 20px;
+    height: 30px;
+    background: linear-gradient(45deg, #ffe3e6, #ffb6c1);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    opacity: 0.8;
+    filter: drop-shadow(0 0 5px rgba(255,182,193,0.5));
+}
+
+/* Centered button */
+#openVideoBtn {
+    position: absolute;
+    z-index: 10;
+    padding: 15px 35px;
+    font-size: 20px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(45deg, #ff6b81, #ff99c8);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
+    top:50%;
+    left:50%;
+    transform: translate(-50%,-50%);
+}
+#openVideoBtn:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+}
+
+/* Full-screen video popup */
+#videoPopup {
+    display: none;
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    flex-direction: column;
+}
+#videoPopup video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#loading {
+    display: none;
+    width: 120px;
+    height: 120px;
+    margin-bottom: 20px;
+    animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+    0% { transform: scale(1); opacity:0.8; }
+    50% { transform: scale(1.2); opacity:1; }
+    100% { transform: scale(1); opacity:0.8; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Background video -->
+<video id="bgVideo" autoplay muted loop>
+    <source src="bck.mp4" type="video/mp4">
+</video>
+
+<!-- Hearts & petals -->
+<div id="heartsContainer"></div>
+
+<!-- Button -->
+<button id="openVideoBtn">FOR YOU</button>
+
+<!-- Video popup -->
+<div id="videoPopup">
+    <img id="loading" src="hi.gif" alt="Loading...">
+<video id="valentineVideo" controls preload="auto">
+
+        <source src="lv_7505318548751846709_20260206150658.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+</div>
+
+<script>
+// ===== Hearts & petals animation =====
+const heartsContainer = document.getElementById("heartsContainer");
+let hearts = [], petals = [];
+
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.style.left = Math.random() * window.innerWidth + 'px';
+    heart.style.width = heart.style.height = 20 + Math.random()*40 + 'px';
+    heart.style.opacity = 0.5 + Math.random()*0.5;
+    heartsContainer.appendChild(heart);
+    hearts.push({
+        el: heart,
+        x: parseFloat(heart.style.left),
+        y: window.innerHeight + 50,
+        speedX: (Math.random() - 0.5) * 1,
+        speedY: 1 + Math.random()*1.5
+    });
+}
+
+function createPetal() {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.style.left = Math.random() * window.innerWidth + 'px';
+    petal.style.width = 15 + Math.random()*15 + 'px';
+    petal.style.height = 20 + Math.random()*25 + 'px';
+    petal.style.opacity = 0.5 + Math.random()*0.5;
+    heartsContainer.appendChild(petal);
+    petals.push({
+        el: petal,
+        x: parseFloat(petal.style.left),
+        y: window.innerHeight + 50,
+        speedX: (Math.random() - 0.5) * 0.5,
+        speedY: 0.5 + Math.random()*1
+    });
+}
+
+for(let i=0; i<50; i++) createHeart();
+for(let i=0; i<30; i++) createPetal();
+
+let heartsAnimationId, petalsAnimationId;
+
+function animateHearts() {
+    hearts.forEach(h => {
+        h.y -= h.speedY;
+        h.x += h.speedX;
+        h.el.style.transform = `translate(${h.x}px, ${h.y}px) rotate(${Math.sin(h.y/20)*15}deg)`;
+        if(h.y < -50) {
+            h.y = window.innerHeight + 50;
+            h.x = Math.random() * window.innerWidth;
+        }
+    });
+    heartsAnimationId = requestAnimationFrame(animateHearts);
+}
+
+function animatePetals() {
+    petals.forEach(p => {
+        p.y -= p.speedY;
+        p.x += p.speedX;
+        p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.y/5}deg)`;
+        if(p.y < -50) {
+            p.y = window.innerHeight + 50;
+            p.x = Math.random() * window.innerWidth;
+        }
+    });
+    petalsAnimationId = requestAnimationFrame(animatePetals);
+}
+
+animateHearts();
+animatePetals();
+
+// ===== Video popup logic =====
+const openBtn = document.getElementById("openVideoBtn");
+const videoPopup = document.getElementById("videoPopup");
+const loading = document.getElementById("loading");
+const video = document.getElementById("valentineVideo");
+
+openBtn.addEventListener("click", () => {
+    videoPopup.style.display = "flex";
+    loading.style.display = "block";
+    video.style.display = "none";
+
+    // Pause background animations for performance
+    cancelAnimationFrame(heartsAnimationId);
+    cancelAnimationFrame(petalsAnimationId);
+
+    video.load();
+
+    // Force the GIF to show at least 4 seconds
+    const minGifTime = 3000; // 4 seconds
+    const startTime = Date.now();
+
+    video.addEventListener("canplaythrough", function startVideo() {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, minGifTime - elapsed);
+
+        setTimeout(() => {
+            loading.style.display = "none";
+            video.style.display = "block";
+            video.play().catch(err => console.log(err));
+            video.requestFullscreen?.();
+        }, remaining);
+
+        video.removeEventListener("canplaythrough", startVideo);
+    });
+});
+
+video.addEventListener("ended", () => {
+    video.pause();
+    video.currentTime = 0;
+    if (document.fullscreenElement) document.exitFullscreen();
+    videoPopup.style.display = "none";
+
+    // Resume background animations
+    animateHearts();
+    animatePetals();
+});
+</script>
+
+</body>
+</html>
